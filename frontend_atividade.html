@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Atividade – Login + Upload Protegido</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      body {
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+          sans-serif;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: radial-gradient(circle at top, #4f46e5, #111827);
+        padding: 24px;
+      }
+
+      .glass-card {
+        background: rgba(15, 23, 42, 0.95);
+        border-radius: 20px;
+        padding: 24px;
+        max-width: 1100px;
+        width: 100%;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+        border: 1px solid rgba(148, 163, 184, 0.4);
+        color: #e5e7eb;
+      }
+
+      .hidden {
+        display: none !important;
+      }
+
+      .pill {
+        border-radius: 999px;
+      }
+
+      .input-base {
+        background-color: #020617;
+        border-radius: 12px;
+        border: 1px solid #1f2937;
+        color: #e5e7eb;
+      }
+
+      .input-base:focus {
+        outline: none;
+        border-color: #6366f1;
+        box-shadow: 0 0 0 1px #4f46e5;
+      }
+
+      .btn-primary {
+        background: linear-gradient(135deg, #4f46e5, #6366f1);
+        border-radius: 999px;
+        color: white;
+        font-weight: 600;
+        transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.1s ease;
+      }
+
+      .btn-primary:hover {
+        filter: brightness(1.1);
+        transform: translateY(-1px);
+        box-shadow: 0 10px 25px -8px rgba(79, 70, 229, 0.7);
+      }
+
+      .btn-danger {
+        background: linear-gradient(135deg, #ef4444, #b91c1c);
+        border-radius: 999px;
+        color: white;
+        font-weight: 600;
+        transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.1s ease;
+      }
+
+      .btn-danger:hover {
+        filter: brightness(1.1);
+        transform: translateY(-1px);
+        box-shadow: 0 10px 25px -8px rgba(239, 68, 68, 0.7);
+      }
+
+      .tag {
+        border-radius: 999px;
+        background-color: rgba(15, 23, 42, 0.7);
+        border: 1px solid rgba(148, 163, 184, 0.4);
+      }
+
+      .msg-success {
+        background-color: rgba(22, 163, 74, 0.1);
+        border: 1px solid rgba(22, 163, 74, 0.6);
+        color: #bbf7d0;
+      }
+
+      .msg-error {
+        background-color: rgba(239, 68, 68, 0.1);
+        border: 1px solid rgba(248, 113, 113, 0.8);
+        color: #fecaca;
+      }
+
+      .msg-alert {
+        background-color: rgba(234, 179, 8, 0.1);
+        border: 1px solid rgba(250, 204, 21, 0.8);
+        color: #fef3c7;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="glass-card">
+      <header
+        class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6"
+      >
+        <div>
+          <p class="text-xs uppercase tracking-[0.2em] text-indigo-300">
+            Tech Academy – Aula 6
+          </p>
+          <h1 class="text-2xl md:text-3xl font-bold mt-1">
+            Autenticação JWT + Upload Múltiplo
+          </h1>
+          <p class="text-sm text-slate-300 mt-2">
+            Registre-se, faça login, guarde o token no
+            <span class="font-semibold text-indigo-300">localStorage</span> e
+            faça upload protegido via JWT.
+          </p>
+        </div>
+
+        <div class="flex flex-col items-end gap-2">
+          <p
+            id="welcomeText"
+            class="text-xs text-slate-300 text-right max-w-xs leading-relaxed"
+          >
+            Faça login para liberar o formulário de upload.
+          </p>
+          <button
+            id="logoutBtn"
+            class="btn-danger text-xs px-4 py-2 pill hidden"
+          >
+            Sair (Logout)
+          </button>
+        </div>
+      </header>
+
+      <section class="grid md:grid-cols-2 gap-8">
+        <section id="authSection" class="space-y-6">
+          <div class="tag px-4 py-2 inline-flex items-center gap-2 text-xs">
+            <span></span>
+            <span>Fluxo completo: Registro → Login → Token</span>
+          </div>
+
+          <div class="bg-slate-900/80 rounded-2xl p-5 border border-slate-700">
+            <h2 class="text-lg font-semibold mb-1">Criar conta</h2>
+            <p class="text-xs text-slate-400 mb-4">
+              Registre um usuário novo para testar o login.
+            </p>
+
+            <form id="registerForm" class="space-y-3">
+              <div class="space-y-1">
+                <label for="regUsername" class="text-xs text-slate-300"
+                  >Username</label
+                >
+                <input
+                  id="regUsername"
+                  type="text"
+                  class="w-full input-base px-3 py-2 text-sm"
+                  placeholder="ex.: rodrigo"
+                  autocomplete="off"
+                  required
+                />
+              </div>
+
+              <div class="space-y-1">
+                <label for="regEmail" class="text-xs text-slate-300"
+                  >Email</label
+                >
+                <input
+                  id="regEmail"
+                  type="email"
+                  class="w-full input-base px-3 py-2 text-sm"
+                  placeholder="ex.: rodrigo@email.com"
+                  autocomplete="off"
+                  required
+                />
+              </div>
+
+              <div class="space-y-1">
+                <label for="regPassword" class="text-xs text-slate-300"
+                  >Senha</label
+                >
+                <input
+                  id="regPassword"
+                  type="password"
+                  class="w-full input-base px-3 py-2 text-sm"
+                  placeholder="Mínimo 6 caracteres"
+                  required
+                />
+              </div>
+
+              <button
+                type="submit"
+                class="btn-primary w-full mt-3 py-2 text-sm pill flex items-center justify-center gap-2"
+              >
+                <span>Registrar</span>
+              </button>
+            </form>
+          </div>
+
+          <div class="bg-slate-900/80 rounded-2xl p-5 border border-slate-700">
+            <h2 class="text-lg font-semibold mb-1">Entrar</h2>
+            <p class="text-xs text-slate-400 mb-4">
+              Faça login para receber o token JWT e liberar o upload.
+            </p>
+
+            <form id="loginForm" class="space-y-3">
+              <div class="space-y-1">
+                <label for="loginUsername" class="text-xs text-slate-300"
+                  >Username</label
+                >
+                <input
+                  id="loginUsername"
+                  type="text"
+                  class="w-full input-base px-3 py-2 text-sm"
+                  placeholder="Mesma conta criada no registro"
+                  autocomplete="off"
+                  required
+                />
+              </div>
+
+              <div class="space-y-1">
+                <label for="loginPassword" class="text-xs text-slate-300"
+                  >Senha</label
+                >
+                <input
+                  id="loginPassword"
+                  type="password"
+                  class="w-full input-base px-3 py-2 text-sm"
+                  placeholder="Senha cadastrada"
+                  required
+                />
+              </div>
+
+              <button
+                type="submit"
+                class="btn-primary w-full mt-3 py-2 text-sm pill flex items-center justify-center gap-2"
+              >
+                <span>Entrar</span>
+              </button>
+            </form>
+          </div>
+        </section>
+
+        <section id="uploadSection" class="space-y-5 hidden">
+          <div class="tag px-4 py-2 inline-flex items-center gap-2 text-xs">
+            <span>📁</span>
+            <span>Upload protegido – exige token válido</span>
+          </div>
+
+          <div class="bg-slate-900/80 rounded-2xl p-5 border border-slate-700">
+            <h2 class="text-lg font-semibold mb-1">
+              Upload Múltiplo de Imagens
+            </h2>
+            <p class="text-xs text-slate-400 mb-4">
+              Selecione até
+              <span class="font-semibold text-indigo-300">10 imagens</span>
+              (PNG/JPEG) com tamanho máximo de
+              <span class="font-semibold text-indigo-300">5MB</span> cada.
+            </p>
+
+            <form id="uploadForm" class="space-y-4">
+              <div class="space-y-1">
+                <label
+                  for="arquivoInput"
+                  class="flex items-center gap-2 text-xs text-slate-200"
+                >
+                  <span></span>
+                  <span>Selecione suas imagens:</span>
+                </label>
+                <input
+                  id="arquivoInput"
+                  type="file"
+                  multiple
+                  class="w-full text-xs text-slate-300 file:mr-3 file:px-3 file:py-1.5 file:rounded-full file:border-0 file:text-xs file:font-medium file:bg-indigo-600 file:text-white file:hover:bg-indigo-500 cursor-pointer"
+                />
+                <p class="text-[11px] text-slate-400 mt-1">
+                  Dica: use a aba
+                  <span class="font-semibold text-indigo-300">Network</span> e a
+                  aba
+                  <span class="font-semibold text-indigo-300"
+                    >Application → Local Storage</span
+                  >
+                  para provar o funcionamento.
+                </p>
+              </div>
+
+              <button
+                id="enviarBtn"
+                type="submit"
+                class="btn-primary w-full py-2 text-sm pill flex items-center justify-center gap-2"
+              >
+                <span>🚀 Enviar Arquivos</span>
+              </button>
+            </form>
+          </div>
+
+          <div
+            id="messageBox"
+            class="hidden rounded-2xl px-4 py-3 text-sm flex items-start gap-2"
+          ></div>
+        </section>
+      </section>
+    </main>
+
+    <script>
+      const API_BASE = "http://localhost:3000";
+      const TOKEN_KEY = "jwtToken";
+
+      const authSection = document.getElementById("authSection");
+      const uploadSection = document.getElementById("uploadSection");
+      const logoutBtn = document.getElementById("logoutBtn");
+      const welcomeText = document.getElementById("welcomeText");
+      const messageBox = document.getElementById("messageBox");
+
+      const registerForm = document.getElementById("registerForm");
+      const loginForm = document.getElementById("loginForm");
+      const uploadForm = document.getElementById("uploadForm");
+
+      const regUsername = document.getElementById("regUsername");
+      const regEmail = document.getElementById("regEmail");
+      const regPassword = document.getElementById("regPassword");
+
+      const loginUsername = document.getElementById("loginUsername");
+      const loginPassword = document.getElementById("loginPassword");
+
+      const arquivoInput = document.getElementById("arquivoInput");
+      const enviarBtn = document.getElementById("enviarBtn");
+
+      function limparMensagem() {
+        messageBox.className =
+          "hidden rounded-2xl px-4 py-3 text-sm flex items-start gap-2";
+        messageBox.innerHTML = "";
+      }
+
+      function exibirMensagem(mensagem, tipo = "success") {
+        limparMensagem();
+
+        let classeExtra = "";
+        let icone = "✅";
+
+        if (tipo === "error") {
+          classeExtra = " msg-error";
+          icone = "❌";
+        } else if (tipo === "alert") {
+          classeExtra = " msg-alert";
+          icone = "⚠️";
+        } else {
+          classeExtra = " msg-success";
+          icone = "✅";
+        }
+
+        messageBox.className =
+          "rounded-2xl px-4 py-3 text-sm flex items-start gap-2" + classeExtra;
+
+        messageBox.innerHTML = `
+          <span class="text-lg leading-none">${icone}</span>
+          <span class="leading-snug">${mensagem}</span>
+        `;
+      }
+
+      function getToken() {
+        return localStorage.getItem(TOKEN_KEY);
+      }
+
+      function salvarToken(token) {
+        localStorage.setItem(TOKEN_KEY, token);
+      }
+
+      function removerToken() {
+        localStorage.removeItem(TOKEN_KEY);
+      }
+
+      function atualizarUI() {
+        const tokenExiste = !!getToken();
+
+        if (tokenExiste) {
+          authSection.classList.add("hidden");
+          uploadSection.classList.remove("hidden");
+          logoutBtn.classList.remove("hidden");
+          welcomeText.textContent =
+            "Você está logado. Faça o upload de arquivos protegidos com JWT. 💜";
+        } else {
+          authSection.classList.remove("hidden");
+          uploadSection.classList.add("hidden");
+          logoutBtn.classList.add("hidden");
+          welcomeText.textContent =
+            "Faça login para liberar o formulário de upload protegido.";
+        }
+      }
+
+      registerForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        limparMensagem();
+
+        const username = regUsername.value.trim();
+        const email = regEmail.value.trim();
+        const password = regPassword.value.trim();
+
+        if (!username || !email || !password) {
+          exibirMensagem(
+            "Preencha username, email e senha para registrar.",
+            "alert"
+          );
+          return;
+        }
+
+        try {
+          const response = await fetch(API_BASE + "/register", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ username, email, password }),
+          });
+
+          const data = await response.json().catch(() => ({}));
+
+          if (response.ok) {
+            const msg =
+              data.mensagem ||
+              data.message ||
+              "Usuário registrado com sucesso! Agora faça login.";
+            exibirMensagem(msg, "success");
+            registerForm.reset();
+          } else {
+            const erroMsg =
+              data.error ||
+              data.erro ||
+              data.message ||
+              "Não foi possível registrar. Verifique os dados.";
+            exibirMensagem(erroMsg, "error");
+          }
+        } catch (error) {
+          console.error("Erro no /register:", error);
+          exibirMensagem(
+            "Erro de conexão com o servidor. Veja o console.",
+            "error"
+          );
+        }
+      });
+
+      loginForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        limparMensagem();
+
+        const username = loginUsername.value.trim();
+        const password = loginPassword.value.trim();
+
+        if (!username || !password) {
+          exibirMensagem("Informe username e senha para entrar.", "alert");
+          return;
+        }
+
+        try {
+          const response = await fetch(API_BASE + "/login", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ username, password }),
+          });
+
+          const data = await response.json().catch(() => ({}));
+
+          if (response.ok && data.token) {
+            salvarToken(data.token);
+            exibirMensagem(
+              "Login realizado com sucesso! Token salvo.",
+              "success"
+            );
+            loginForm.reset();
+            atualizarUI();
+          } else {
+            const erroMsg =
+              data.message ||
+              "Credenciais inválidas. Verifique username/senha.";
+            exibirMensagem(erroMsg, "error");
+          }
+        } catch (error) {
+          console.error("Erro no /login:", error);
+          exibirMensagem(
+            "Erro de conexão com o servidor. Veja o console.",
+            "error"
+          );
+        }
+      });
+
+      logoutBtn.addEventListener("click", () => {
+        removerToken();
+        atualizarUI();
+        exibirMensagem(
+          "Logout realizado. Faça login novamente se precisar.",
+          "alert"
+        );
+      });
+
+      uploadForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        await enviarArquivos();
+      });
+
+      async function enviarArquivos() {
+        limparMensagem();
+        enviarBtn.disabled = true;
+        enviarBtn.textContent = "Enviando...";
+
+        try {
+          const token = getToken();
+          if (!token) {
+            exibirMensagem(
+              "Você precisa estar logado para enviar arquivos.",
+              "alert"
+            );
+            return;
+          }
+
+          const arquivos = arquivoInput.files;
+
+          if (!arquivos || arquivos.length === 0) {
+            exibirMensagem("Selecione pelo menos um arquivo.", "alert");
+            return;
+          }
+
+          if (arquivos.length > 10) {
+            exibirMensagem(
+              "Você só pode enviar até 10 arquivos por vez.",
+              "alert"
+            );
+            return;
+          }
+
+          const tiposPermitidos = ["image/png", "image/jpeg", "image/jpg"];
+          const TAMANHO_MAX = 5 * 1024 * 1024; // 5MB
+          for (const arquivo of arquivos) {
+            if (!tiposPermitidos.includes(arquivo.type)) {
+              exibirMensagem(
+                "Só é permitido enviar arquivos PNG ou JPEG.",
+                "alert"
+              );
+              return;
+            }
+            if (arquivo.size > TAMANHO_MAX) {
+              exibirMensagem(
+                "Um ou mais arquivos excedem o tamanho máximo de 5MB.",
+                "alert"
+              );
+              return;
+            }
+          }
+
+          const formData = new FormData();
+          for (const arquivo of arquivos) {
+            formData.append("meusArquivos", arquivo);
+          }
+
+          const response = await fetch(API_BASE + "/upload", {
+            method: "POST",
+            headers: {
+              Authorization: "Bearer " + token,
+            },
+            body: formData,
+          });
+
+          const resultado = await response.json().catch(() => ({}));
+
+          if (response.ok) {
+            const msg =
+              resultado.mensagem ||
+              resultado.message ||
+              "Arquivos enviados com sucesso!";
+            exibirMensagem(msg, "success");
+            arquivoInput.value = "";
+          } else {
+            const erroMsg =
+              resultado.erro ||
+              resultado.messagem ||
+              resultado.message ||
+              "Falha no upload. Verifique os arquivos ou o token.";
+            exibirMensagem(erroMsg, "error");
+          }
+        } catch (error) {
+          console.error("Erro no /upload:", error);
+          exibirMensagem(
+            "Erro de conexão com o servidor. Verifique o console.",
+            "error"
+          );
+        } finally {
+          enviarBtn.disabled = false;
+          enviarBtn.textContent = "🚀 Enviar Arquivos";
+        }
+      }
+
+      atualizarUI();
+    </script>
+  </body>
+</html>
