@@ -247,7 +247,7 @@
 
         <section id="uploadSection" class="space-y-5 hidden">
           <div class="tag px-4 py-2 inline-flex items-center gap-2 text-xs">
-            <span>📁</span>
+            <span></span>
             <span>Upload protegido – exige token válido</span>
           </div>
 
@@ -293,7 +293,7 @@
                 type="submit"
                 class="btn-primary w-full py-2 text-sm pill flex items-center justify-center gap-2"
               >
-                <span>🚀 Enviar Arquivos</span>
+                <span>Enviar Arquivos</span>
               </button>
             </form>
           </div>
@@ -409,7 +409,7 @@
         }
 
         try {
-          const response = await fetch(API_BASE + "/register", {
+          const response = await fetch(API_BASE + "/auth/register", {
             method: "POST",
             headers: {
               "Content-Type": "application/json",
@@ -435,7 +435,7 @@
             exibirMensagem(erroMsg, "error");
           }
         } catch (error) {
-          console.error("Erro no /register:", error);
+          console.error("Erro no /auth/register:", error);
           exibirMensagem(
             "Erro de conexão com o servidor. Veja o console.",
             "error"
@@ -456,7 +456,7 @@
         }
 
         try {
-          const response = await fetch(API_BASE + "/login", {
+          const response = await fetch(API_BASE + "/auth/login", {
             method: "POST",
             headers: {
               "Content-Type": "application/json",
@@ -481,7 +481,7 @@
             exibirMensagem(erroMsg, "error");
           }
         } catch (error) {
-          console.error("Erro no /login:", error);
+          console.error("Erro no /auth/login:", error);
           exibirMensagem(
             "Erro de conexão com o servidor. Veja o console.",
             "error"
@@ -534,7 +534,7 @@
           }
 
           const tiposPermitidos = ["image/png", "image/jpeg", "image/jpg"];
-          const TAMANHO_MAX = 5 * 1024 * 1024; // 5MB
+          const TAMANHO_MAX = 5 * 1024 * 1024;
           for (const arquivo of arquivos) {
             if (!tiposPermitidos.includes(arquivo.type)) {
               exibirMensagem(
@@ -557,7 +557,7 @@
             formData.append("meusArquivos", arquivo);
           }
 
-          const response = await fetch(API_BASE + "/upload", {
+          const response = await fetch(API_BASE + "/file/upload", {
             method: "POST",
             headers: {
               Authorization: "Bearer " + token,
@@ -583,14 +583,14 @@
             exibirMensagem(erroMsg, "error");
           }
         } catch (error) {
-          console.error("Erro no /upload:", error);
+          console.error("Erro no /file/upload:", error);
           exibirMensagem(
             "Erro de conexão com o servidor. Verifique o console.",
             "error"
           );
         } finally {
           enviarBtn.disabled = false;
-          enviarBtn.textContent = "🚀 Enviar Arquivos";
+          enviarBtn.textContent = "Enviar Arquivos";
         }
       }
 

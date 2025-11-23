@@ -260,7 +260,7 @@
   </head>
   <body>
     <div class="container">
-      <h1>📁 Upload Múltiplo de Imagens</h1>
+      <h1>Upload Múltiplo de Imagens</h1>
       <p class="subtitle">
         Selecione até 10 imagens (PNG/JPEG) com tamanho máximo de 5MB cada para
         fazer o upload.
@@ -271,7 +271,6 @@
           <span class="upload-icon">📎</span>
           Selecione suas imagens:
         </label>
-        <!-- OBRIGATÓRIO: Habilitar a seleção múltipla e definir o campo 'meusArquivos' -->
         <input
           type="file"
           id="arquivoInput"
@@ -282,7 +281,7 @@
       </div>
 
       <button type="button" id="enviarBtn">
-        <span class="upload-icon">🚀</span>
+        <span class="upload-icon"></span>
         Enviar Arquivos
       </button>
 
@@ -296,7 +295,6 @@
       const STORAGE_KEY = "uploadMensagemPersistida";
       let hideTimeoutId = null;
 
-      // Adiciona o listener ao botão
       enviarBtn.addEventListener("click", function (event) {
         event.preventDefault();
         enviarArquivos();
@@ -313,7 +311,6 @@
         messageBox.className = `message-box ${tipo}`;
         messageBox.style.display = "block";
 
-        // Persistir mensagem para sobreviver a reloads do Live Server
         const expiresAt = tempo > 0 ? Date.now() + tempo : 0;
         try {
           localStorage.setItem(
@@ -342,6 +339,7 @@
           localStorage.removeItem(STORAGE_KEY);
         } catch {}
       }
+
       function restaurarMensagemPersistida() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
@@ -358,10 +356,7 @@
         } catch {}
       }
 
-      // Restaura se houver reload do Live Server
       restaurarMensagemPersistida();
-
-      // --- FUNÇÃO PRINCIPAL (A SER IMPLEMENTADA) ---
 
       async function enviarArquivos() {
         limparMensagem();
@@ -387,7 +382,6 @@
             return;
           }
 
-          // Valida tamanho máximo de 5MB
           if (
             Array.from(arquivos).some((file) => file.size > 5 * 1024 * 1024)
           ) {
@@ -400,22 +394,12 @@
             return;
           }
 
-          // ----------------------------------------------------
-          //  IMPLEMENTAÇÃO NECESSÁRIA PELO ALUNO:
-          //
-          // 2. CRIAR O OBJETO FormData
-          // 3. FAZER O LOOP (for...of)
-          // 4. USAR formData.append('meusArquivos', arquivoAtual)
-          // 5. EXECUTAR O FETCH
-          // 6. TRATAR response.ok e response.json()
-          // ----------------------------------------------------
-
           const formData = new FormData();
           for (const arquivo of arquivos) {
             formData.append("meusArquivos", arquivo);
           }
 
-          const response = await fetch("http://localhost:3000/upload", {
+          const response = await fetch("http://localhost:3000/file/upload", {
             method: "POST",
             body: formData,
           });
